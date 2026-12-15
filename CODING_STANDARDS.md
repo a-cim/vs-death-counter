@@ -13,7 +13,7 @@ Rules for vs-death-counter code. Each one comes from a decision already made; th
 
 - **Never let an exception escape into the game's death handling.** Catch inside the patch, fall back to the unchanged death message, and log. *(design decision 11)*
 - **Log a repeated failure at most once per run.** A broken patch must not flood the server log on every death. *(design decision 11)*
-- **Check every game API call against `VintagestoryAPI.xml`** (or the public `anegostudios/vsapi` source) before using it. Agent sessions can't compile the mod. *(handoff)*
+- **Check every game API call against `VintagestoryAPI.xml`** (or the public `anegostudios/vsapi` source) before using it. Agent sessions can't compile the mod. *(`AGENTS.md`, Building and testing)*
 
 ## Language
 
@@ -22,7 +22,7 @@ Rules for vs-death-counter code. Each one comes from a decision already made; th
 
 ## Build traps
 
-- **Write `System.Func`, not `Func`, in files that import `Vintagestory.API.Common`.** That namespace declares its own `Func<T1, TResult>`, and the unqualified name fails with CS0104. *(handoff)*
+- **Write `System.Func`, not `Func`, in files that import `Vintagestory.API.Common`.** That namespace declares its own `Func<T1, TResult>`, and the unqualified name fails with CS0104. *(found while building grug-bot against VS 1.22.7)*
 
 ## Packaging
 

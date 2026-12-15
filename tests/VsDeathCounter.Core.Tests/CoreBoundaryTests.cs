@@ -8,6 +8,7 @@ namespace VsDeathCounter.Core.Tests;
 public class CoreBoundaryTests
 {
     // Core must build and test without the game (CI has no game DLLs), so it may not reference any of them.
+    // The same names that build/Package.targets keeps out of the mod zip.
     private static readonly string[] GameAssemblyNames =
     [
         "VintagestoryAPI",
@@ -15,7 +16,9 @@ public class CoreBoundaryTests
         "VSEssentials",
         "VSSurvivalMod",
         "VSCreativeMod",
+        "Newtonsoft.Json",
         "0Harmony",
+        "protobuf-net",
     ];
 
     [Fact]
