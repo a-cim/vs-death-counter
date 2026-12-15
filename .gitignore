@@ -1,0 +1,44 @@
+# --- .NET build output ---
+bin/
+obj/
+out/
+publish/
+*.user
+*.suo
+*.userprefs
+*.rsuser
+*.nupkg
+*.snupkg
+TestResults/
+coverage*/
+*.coverage
+
+# --- IDEs ---
+.vs/
+.idea/
+*.swp
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Local config ---
+.env
+.env.*
+**/Properties/launchSettings.json
+
+# --- Local VS test data ---
+VintagestoryData/
+ModConfig/
+Logs/
+*.log
+
+# --- Packaged mod zips ---
+dist/
+*.zip

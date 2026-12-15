@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/VsDeathCounter.Core/VsDeathCounter.Core.csproj" />
+    <Project Path="src/VsDeathCounter/VsDeathCounter.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/VsDeathCounter.Core.Tests/VsDeathCounter.Core.Tests.csproj" />
+  </Folder>
+</Solution>
