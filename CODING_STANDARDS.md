@@ -13,6 +13,7 @@ Rules for vs-death-counter code. Each one comes from a decision already made; th
 
 - **Never let an exception escape into the game's death handling.** Catch inside the patch, fall back to the unchanged death message, and log. *(design decision 11)*
 - **Log a repeated failure at most once per run.** A broken patch must not flood the server log on every death. *(design decision 11)*
+- **Log through a `"{0}"` format argument**, e.g. `Mod.Logger.Warning("{0}", text)`, never `Warning(text)`. The game's logger runs even its one-string overloads through `string.Format`, so a `{` or `}` in the text (an exception message, a player name) throws inside the logger and the line is lost. *(PR #8 review)*
 - **Check every game API call against `VintagestoryAPI.xml`** (or the public `anegostudios/vsapi` source) before using it. Agent sessions can't compile the mod. *(`AGENTS.md`, Building and testing)*
 
 ## Language

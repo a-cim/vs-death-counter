@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Reflection;
+using VsDeathCounter.Core.Config;
 using Xunit;
 
 namespace VsDeathCounter.Core.Tests;
@@ -24,8 +25,7 @@ public class CoreBoundaryTests
     [Fact]
     public void Core_references_no_game_assembly()
     {
-        // Loaded by name: Core has no types yet, and this test shouldn't need one.
-        Assembly core = Assembly.Load("VsDeathCounter.Core");
+        Assembly core = typeof(DeathCounterConfig).Assembly;
 
         string[] gameReferences = core.GetReferencedAssemblies()
             .Select(reference => reference.Name ?? string.Empty)
