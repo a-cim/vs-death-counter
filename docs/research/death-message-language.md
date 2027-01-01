@@ -29,6 +29,7 @@ Checked 2026-12-15, **corrected 2027-01-01**.
 - But the static `Lang.Get(key)`, which the death message and mods use, first checks the current language and, **if it has no entry, reads the key from `AvailableLanguages[DefaultLocale]`** (`DefaultLocale` is `"en"`). `Lang.GetIfExists` and `Lang.GetL` fall back the same way.
 - The English service is built in `Lang.Load` with the server's asset manager, so it lazily loads every origin's `lang/en.json`, mods included.
 - So a mod that ships only `en.json`, on a server set to `de`, shows the **English** text, not the raw key. No fallback code is needed in the mod.
+- **Singleplayer catch (found in testing, 2027-01-01):** `Lang` is static, and in singleplayer the client and the server share one process. When the client joins, it calls `Lang.Load` with **its own** asset manager (`Client/NoObf/SystemModHandler.cs`), which rebuilds every language table. A server-only mod is never loaded on the client, so its lang entries disappear, and a later `Lang.Get` returns the raw key. A dedicated server isn't affected. The fix is to read server-only mod text once at server start (`StartServerSide` runs before any client joins) and keep it.
 
 Sources:
 - 1.22.6/1.22.7: https://github.com/caffeineLover/vintage-story-reference, `versions/1.22.7/API/VintagestoryLib_decompiled_1.22.7/Vintagestory/Server/ServerSystemEntitySimulation.cs`, `.../Server/ServerSystemModHandler.cs`, `.../Server/ServerConfig.cs`, and `versions/1.22.7/API/VintagestoryAPI_decompiled_1.22.7/Vintagestory/API/Config/Lang.cs` and `TranslationService.cs`

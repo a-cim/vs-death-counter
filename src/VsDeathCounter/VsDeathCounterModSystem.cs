@@ -1,5 +1,6 @@
 using HarmonyLib;
 using Vintagestory.API.Common;
+using Vintagestory.API.Config;
 using Vintagestory.API.Server;
 using VsDeathCounter.Core;
 using VsDeathCounter.Core.Config;
@@ -34,8 +35,16 @@ public sealed class VsDeathCounterModSystem : ModSystem
         bool patchAttached = false;
         if (result.Config.Enabled)
         {
+            // Read the suffix text now, while the lang tables still hold the server's assets. Lang.GetUnformatted
+            // gives the server language, English if that has no entry, or the key itself if neither does.
+            SuffixTemplate template = DeathSuffix.ResolveTemplate(Lang.GetUnformatted(DeathSuffix.LangKey));
+            if (template.Problem is not null)
+            {
+                Mod.Logger.Warning("{0}", template.Problem);
+            }
+
             _harmony = new Harmony(Mod.Info.ModID);
-            string? patchProblem = DeathMessagePatch.TryApply(_harmony, Mod.Logger);
+            string? patchProblem = DeathMessagePatch.TryApply(_harmony, Mod.Logger, template);
             if (patchProblem is null)
             {
                 patchAttached = true;

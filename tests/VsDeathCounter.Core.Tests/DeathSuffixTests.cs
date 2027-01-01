@@ -44,6 +44,70 @@ public class DeathSuffixTests
     }
 
     [Fact]
+    public void The_template_from_the_lang_file_is_used_when_it_is_usable()
+    {
+        SuffixTemplate template = DeathSuffix.ResolveTemplate("C'est la mort numéro {0}.");
+
+        Assert.Null(template.Problem);
+        Assert.Equal("C'est la mort numéro 7.", template.Format(7));
+    }
+
+    [Fact]
+    public void A_missing_lang_entry_falls_back_to_the_built_in_english_with_a_problem()
+    {
+        // Lang.GetUnformatted returns the key itself when no language has an entry for it.
+        SuffixTemplate template = DeathSuffix.ResolveTemplate(DeathSuffix.LangKey);
+
+        Assert.Equal("This is death number 3.", template.Format(3));
+        Assert.NotNull(template.Problem);
+        Assert.Contains(DeathSuffix.LangKey, template.Problem, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void An_empty_lang_entry_falls_back_to_the_built_in_english_with_a_problem(string langValue)
+    {
+        SuffixTemplate template = DeathSuffix.ResolveTemplate(langValue);
+
+        Assert.Equal("This is death number 3.", template.Format(3));
+        Assert.NotNull(template.Problem);
+    }
+
+    [Theory]
+    [InlineData("Death number {1}.")]
+    [InlineData("Death number {0.")]
+    public void A_template_that_cannot_be_formatted_falls_back_with_a_problem(string langValue)
+    {
+        SuffixTemplate template = DeathSuffix.ResolveTemplate(langValue);
+
+        Assert.Equal("This is death number 3.", template.Format(3));
+        Assert.NotNull(template.Problem);
+        Assert.Contains(langValue, template.Problem, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_template_without_the_placeholder_is_allowed()
+    {
+        // A server owner may want a suffix without the number; that's their call.
+        SuffixTemplate template = DeathSuffix.ResolveTemplate("Oops.");
+
+        Assert.Null(template.Problem);
+        Assert.Equal("Oops.", template.Format(3));
+    }
+
+    [Fact]
+    public void The_built_in_english_matches_the_english_lang_file()
+    {
+        string enJson = Path.Combine(RepoRoot(), "src", "VsDeathCounter", "assets", "vsdeathcounter", "lang", "en.json");
+
+        using JsonDocument lang = JsonDocument.Parse(File.ReadAllText(enJson));
+        string keyInFile = DeathSuffix.LangKey[(DeathSuffix.LangKey.IndexOf(':', StringComparison.Ordinal) + 1)..];
+
+        Assert.Equal(DeathSuffix.DefaultTemplate, lang.RootElement.GetProperty(keyInFile).GetString());
+    }
+
+    [Fact]
     public void The_lang_key_is_in_the_mod_domain()
     {
         // ADR 0003: every lang key is prefixed with the mod ID.
@@ -51,14 +115,9 @@ public class DeathSuffixTests
     }
 
     [Fact]
-    public void The_english_lang_file_has_the_suffix_with_the_death_number_placeholder()
+    public void The_built_in_english_has_the_death_number_placeholder()
     {
-        string enJson = Path.Combine(RepoRoot(), "src", "VsDeathCounter", "assets", "vsdeathcounter", "lang", "en.json");
-
-        using JsonDocument lang = JsonDocument.Parse(File.ReadAllText(enJson));
-        string keyInFile = DeathSuffix.LangKey["vsdeathcounter:".Length..];
-
-        Assert.Equal("This is death number {0}.", lang.RootElement.GetProperty(keyInFile).GetString());
+        Assert.Equal("This is death number {0}.", DeathSuffix.DefaultTemplate);
     }
 
     private static string RepoRoot()

@@ -3,7 +3,6 @@ using System.Reflection;
 using System.Threading;
 using HarmonyLib;
 using Vintagestory.API.Common;
-using Vintagestory.API.Config;
 using VsDeathCounter.Core;
 
 namespace VsDeathCounter;
@@ -23,11 +22,19 @@ internal static class DeathMessagePatch
     // ConnectedClient is internal to VintagestoryLib, so its public Player field is read by reflection.
     private static FieldInfo? _playerField;
     private static ILogger? _logger;
+
+    // Read once at server start; see TryApply.
+    private static SuffixTemplate? _template;
     // 0 = no postfix failure logged yet this run, 1 = logged. An int so Interlocked can flip it atomically.
     private static int _warned;
 
     /// <summary>Patches the game. Returns <c>null</c> on success, or one log line saying why it couldn't.</summary>
-    public static string? TryApply(Harmony harmony, ILogger logger)
+    /// <param name="template">
+    /// The suffix text, read from the lang files at server start. It can't be looked up at death time: in
+    /// singleplayer the client reloads the shared lang tables from its own assets when it joins, and the client never
+    /// loads this server-only mod, so the key would be gone.
+    /// </param>
+    public static string? TryApply(Harmony harmony, ILogger logger, SuffixTemplate template)
     {
         try
         {
@@ -46,6 +53,7 @@ internal static class DeathMessagePatch
 
             _playerField = playerField;
             _logger = logger;
+            _template = template;
             _warned = 0;
             harmony.Patch(original, postfix: new HarmonyMethod(typeof(DeathMessagePatch), nameof(Postfix)));
             return null;
@@ -61,6 +69,7 @@ internal static class DeathMessagePatch
     {
         _playerField = null;
         _logger = null;
+        _template = null;
         _warned = 0;
     }
 
@@ -70,7 +79,7 @@ internal static class DeathMessagePatch
     {
         try
         {
-            if (_playerField?.GetValue(__0) is not IPlayer player || player.WorldData is null)
+            if (_template is null || _playerField?.GetValue(__0) is not IPlayer player || player.WorldData is null)
             {
                 WarnOnce("the dying player could not be found");
                 return;
@@ -79,9 +88,7 @@ internal static class DeathMessagePatch
             // The game count is read only, never written (ADR 0002). The game raises it before building the message.
             int deathNumber = player.WorldData.Deaths;
 
-            // Lang.Get uses the server language and falls back to English when that language has no translation.
-            string suffix = Lang.Get(DeathSuffix.LangKey, deathNumber);
-            __result = DeathSuffix.Append(__result, suffix);
+            __result = DeathSuffix.Append(__result, _template.Format(deathNumber));
         }
         catch (Exception e)
         {
