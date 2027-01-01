@@ -10,9 +10,9 @@ namespace VsDeathCounter;
 /// <summary>
 /// Adds the death suffix to every death message with a Harmony postfix on the game's private
 /// <c>ServerSystemEntitySimulation.GetDeathMessage(ConnectedClient client, DamageSource src)</c> (ADR 0001). The game
-/// broadcasts and audit-logs the returned sentence. Mods that call the method themselves (grug-bot) get a suffix too,
-/// but the game rolls a new random variant on every call, so their sentence can differ from General's until the
-/// one-death cache (#4) is in place.
+/// broadcasts and audit-logs the returned sentence. Mods that call the method themselves (grug-bot, for Discord) get
+/// the same sentence: the game rolls a new random variant on every call, so the first finished sentence for each
+/// death is remembered in a <see cref="OneDeathCache"/> and returned to every later call for that death.
 /// </summary>
 internal static class DeathMessagePatch
 {
@@ -25,6 +25,9 @@ internal static class DeathMessagePatch
 
     // Read once at server start; see TryApply.
     private static SuffixTemplate? _template;
+
+    // One finished sentence per player's latest death, so every call for the same death gets the same wording.
+    private static OneDeathCache? _cache;
     // 0 = no postfix failure logged yet this run, 1 = logged. An int so Interlocked can flip it atomically.
     private static int _warned;
 
@@ -54,6 +57,7 @@ internal static class DeathMessagePatch
             _playerField = playerField;
             _logger = logger;
             _template = template;
+            _cache = new OneDeathCache();
             _warned = 0;
             harmony.Patch(original, postfix: new HarmonyMethod(typeof(DeathMessagePatch), nameof(Postfix)));
             return null;
@@ -70,6 +74,7 @@ internal static class DeathMessagePatch
         _playerField = null;
         _logger = null;
         _template = null;
+        _cache = null;
         _warned = 0;
     }
 
@@ -79,16 +84,24 @@ internal static class DeathMessagePatch
     {
         try
         {
-            if (_template is null || _playerField?.GetValue(__0) is not IPlayer player || player.WorldData is null)
+            SuffixTemplate? template = _template;
+            OneDeathCache? cache = _cache;
+            if (template is null || cache is null
+                || _playerField?.GetValue(__0) is not IPlayer player || player.WorldData is null)
             {
                 WarnOnce("the dying player could not be found");
                 return;
             }
 
-            // The game count is read only, never written (ADR 0002). The game raises it before building the message.
+            // The game count is read only, never written (ADR 0002). The game raises it before building the message,
+            // and before raising PlayerDeath, so a relay's earlier call sees the same number as the game's call.
             int deathNumber = player.WorldData.Deaths;
 
-            __result = DeathSuffix.Append(__result, _template.Format(deathNumber));
+            // The first call for this death (grug-bot's, if it's running) builds the sentence from its random variant;
+            // every later call for the same death, including the game's own, gets that same sentence back.
+            string freshSentence = __result;
+            string suffix = template.Format(deathNumber);
+            __result = cache.GetOrAdd(player.PlayerUID, deathNumber, () => DeathSuffix.Append(freshSentence, suffix));
         }
         catch (Exception e)
         {
