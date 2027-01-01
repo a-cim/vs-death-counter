@@ -1,0 +1,80 @@
+<Project>
+
+  <!--
+    Packaging for the vs-death-counter mod, imported by src/VsDeathCounter/VsDeathCounter.csproj.
+
+    `dotnet publish src/VsDeathCounter/VsDeathCounter.csproj -c Release` runs this after Publish and writes
+    dist/vsdeathcounter_<version>.zip, with the version taken from modinfo.json. The zip holds the publish output
+    (VsDeathCounter.dll, VsDeathCounter.Core.dll, modinfo.json) plus LICENSE. Game assemblies are left out wherever
+    they appear in the publish folder, even if a dependency drags a copy in.
+  -->
+
+  <PropertyGroup>
+    <!-- Evaluated here, outside the target, so MSBuildThisFileDirectory is this file's folder (build/). -->
+    <VsDeathCounterRepoRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..'))</VsDeathCounterRepoRoot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      File names of assemblies the game already loads. They must never ship in the mod zip, in any folder.
+      These are plain names, not paths: they're matched by file name (Filename + Extension) below.
+    -->
+    <VsDeathCounterGameAssemblyName Include="VintagestoryAPI.dll;VintagestoryLib.dll;VSEssentials.dll;VSSurvivalMod.dll;VSCreativeMod.dll;Newtonsoft.Json.dll;0Harmony.dll;protobuf-net.dll" />
+  </ItemGroup>
+
+  <!--
+    How game assemblies are found (used twice below): a batched ItemGroup that references two item lists, the files
+    and VsDeathCounterGameAssemblyName, plus unqualified %(Filename)%(Extension). MSBuild then splits both lists into
+    buckets by file name, so in each bucket @(VsDeathCounterGameAssemblyName) is only non-empty when the files in that
+    bucket have a game assembly's name, whatever folder they're in. The %(...) part of the condition is always true;
+    it is only there to make MSBuild batch by file name.
+    Wildcards must stay literal in Include: wildcards produced by a property function are escaped and never expand.
+  -->
+
+  <Target Name="VsDeathCounterPackage" AfterTargets="Publish">
+    <PropertyGroup>
+      <VsDeathCounterStageDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'package', 'vsdeathcounter'))</VsDeathCounterStageDir>
+      <VsDeathCounterDistDir>$([MSBuild]::NormalizeDirectory('$(VsDeathCounterRepoRoot)', 'dist'))</VsDeathCounterDistDir>
+      <VsDeathCounterZip>$(VsDeathCounterDistDir)vsdeathcounter_$(ModVersion).zip</VsDeathCounterZip>
+      <VsDeathCounterPublishDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(PublishDir)'))</VsDeathCounterPublishDir>
+    </PropertyGroup>
+
+    <!-- Normally caught earlier by VsDeathCounterCheckBuildInputs; repeated here for a publish that skips the build. -->
+    <Error Condition="'$(VsDeathCounterModVersionValid)' != 'true'" Text="Could not read a valid version from src/VsDeathCounter/modinfo.json." />
+
+    <!-- Everything published, minus game assemblies at any depth. -->
+    <ItemGroup>
+      <VsDeathCounterPublishedFile Include="$(VsDeathCounterPublishDir)**/*" />
+      <VsDeathCounterPublishedGameAssembly Include="@(VsDeathCounterPublishedFile)"
+                                           Condition="'@(VsDeathCounterGameAssemblyName)' != '' And '%(Filename)%(Extension)' != ''" />
+      <VsDeathCounterFileToStage Include="@(VsDeathCounterPublishedFile)" Exclude="@(VsDeathCounterPublishedGameAssembly)" />
+      <VsDeathCounterExtraFile Include="$(VsDeathCounterRepoRoot)LICENSE" />
+    </ItemGroup>
+    <Message Importance="high" Condition="'@(VsDeathCounterPublishedGameAssembly)' != ''"
+             Text="Left out of the mod package (the game provides them): @(VsDeathCounterPublishedGameAssembly->'%(Filename)%(Extension)')" />
+
+    <RemoveDir Directories="$(VsDeathCounterStageDir)" />
+    <Copy SourceFiles="@(VsDeathCounterFileToStage)" DestinationFiles="@(VsDeathCounterFileToStage->'$(VsDeathCounterStageDir)%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy SourceFiles="@(VsDeathCounterExtraFile)" DestinationFolder="$(VsDeathCounterStageDir)" />
+
+    <!--
+      Checked on the real files in the staged tree: exactly what gets zipped. A mistake in the filtering above, or a
+      later copy step that brings in a game DLL, fails the build instead of shipping it.
+    -->
+    <ItemGroup>
+      <VsDeathCounterStagedFile Include="$(VsDeathCounterStageDir)**/*" />
+      <VsDeathCounterStagedGameAssembly Include="@(VsDeathCounterStagedFile)"
+                                        Condition="'@(VsDeathCounterGameAssemblyName)' != '' And '%(Filename)%(Extension)' != ''" />
+    </ItemGroup>
+    <Error Condition="'@(VsDeathCounterStagedGameAssembly)' != ''" Text="Game assemblies must not ship in the mod package: @(VsDeathCounterStagedGameAssembly)" />
+    <Error Condition="!Exists('$(VsDeathCounterStageDir)modinfo.json')" Text="modinfo.json is missing from the mod package." />
+    <Error Condition="!Exists('$(VsDeathCounterStageDir)VsDeathCounter.dll')" Text="VsDeathCounter.dll is missing from the mod package." />
+    <Error Condition="!Exists('$(VsDeathCounterStageDir)VsDeathCounter.Core.dll')" Text="VsDeathCounter.Core.dll is missing from the mod package." />
+    <Error Condition="!Exists('$(VsDeathCounterStageDir)LICENSE')" Text="LICENSE is missing from the mod package." />
+
+    <MakeDir Directories="$(VsDeathCounterDistDir)" />
+    <ZipDirectory SourceDirectory="$(VsDeathCounterStageDir)" DestinationFile="$(VsDeathCounterZip)" Overwrite="true" />
+    <Message Importance="high" Text="vs-death-counter packaged: $(VsDeathCounterZip)" />
+  </Target>
+
+</Project>

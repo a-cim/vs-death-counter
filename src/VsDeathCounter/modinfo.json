@@ -1,0 +1,15 @@
+{
+  "type": "code",
+  "modid": "vsdeathcounter",
+  "name": "VS Death Counter",
+  "version": "0.1.0",
+  "description": "Adds the player's death number to the death message.",
+  "authors": [
+    "Kazimiera"
+  ],
+  "website": "https://github.com/a-cim/vs-death-counter",
+  "side": "server",
+  "dependencies": {
+    "game": "1.22.0"
+  }
+}
