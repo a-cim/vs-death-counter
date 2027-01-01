@@ -23,11 +23,12 @@ Checked 2026-12-15.
 
 ## What happens when a mod has no translation for the server's language (1.22.7)
 
-Checked 2026-12-15 in `VintagestoryAPI` `TranslationService`.
+Checked 2026-12-15, **corrected 2027-01-01**.
 
-- A language only loads files named `<code>.json`. It does **not** fill gaps from `en.json`.
-- `Lang.Get(key)` with a missing key returns **the key itself**. A mod that ships only `en.json`, on a server set to `de`, shows its raw key in chat.
-- `Lang.GetIfExists(key)` returns `null` for a missing key, and `Lang.GetL("en", key)` reads English directly. Together they allow a "server language, else English" fallback.
+- Each language's `TranslationService` only loads files named `<code>.json`, and its own `Get(key)` returns the key itself when the key is missing. The 2026-12-15 note stopped there and wrongly concluded that a mod without a translation shows its raw key.
+- But the static `Lang.Get(key)`, which the death message and mods use, first checks the current language and, **if it has no entry, reads the key from `AvailableLanguages[DefaultLocale]`** (`DefaultLocale` is `"en"`). `Lang.GetIfExists` and `Lang.GetL` fall back the same way.
+- The English service is built in `Lang.Load` with the server's asset manager, so it lazily loads every origin's `lang/en.json`, mods included.
+- So a mod that ships only `en.json`, on a server set to `de`, shows the **English** text, not the raw key. No fallback code is needed in the mod.
 
 Sources:
 - 1.22.6/1.22.7: https://github.com/caffeineLover/vintage-story-reference, `versions/1.22.7/API/VintagestoryLib_decompiled_1.22.7/Vintagestory/Server/ServerSystemEntitySimulation.cs`, `.../Server/ServerSystemModHandler.cs`, `.../Server/ServerConfig.cs`, and `versions/1.22.7/API/VintagestoryAPI_decompiled_1.22.7/Vintagestory/API/Config/Lang.cs` and `TranslationService.cs`

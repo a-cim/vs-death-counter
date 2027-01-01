@@ -11,7 +11,7 @@ public class StartupLineTests
     {
         var result = new ConfigLoadResult(new DeathCounterConfig(), ConfigSource.FromFile, null);
 
-        Assert.Equal("VS Death Counter 0.1.0 loaded. Death suffix: on.", StartupLine.For("0.1.0", result));
+        Assert.Equal("VS Death Counter 0.1.0 loaded. Death suffix: on.", StartupLine.For("0.1.0", result, patchAttached: true));
     }
 
     [Fact]
@@ -21,7 +21,17 @@ public class StartupLineTests
 
         Assert.Equal(
             "VS Death Counter 0.1.0 loaded. Death suffix: off (Enabled is false in ModConfig/vsdeathcounter.json).",
-            StartupLine.For("0.1.0", result));
+            StartupLine.For("0.1.0", result, patchAttached: false));
+    }
+
+    [Fact]
+    public void An_enabled_mod_whose_patch_failed_says_the_suffix_is_off_and_why()
+    {
+        var result = new ConfigLoadResult(new DeathCounterConfig(), ConfigSource.FromFile, null);
+
+        Assert.Equal(
+            "VS Death Counter 0.1.0 loaded. Death suffix: off (it could not be added to the death message, see the warning above).",
+            StartupLine.For("0.1.0", result, patchAttached: false));
     }
 
     [Fact]
@@ -29,7 +39,7 @@ public class StartupLineTests
     {
         var result = new ConfigLoadResult(new DeathCounterConfig(), ConfigSource.CreatedFile, null);
 
-        string line = StartupLine.For("0.1.0", result);
+        string line = StartupLine.For("0.1.0", result, patchAttached: true);
 
         Assert.StartsWith("VS Death Counter 0.1.0 loaded. Death suffix: on.", line, StringComparison.Ordinal);
         Assert.EndsWith("Created ModConfig/vsdeathcounter.json with the default settings.", line, StringComparison.Ordinal);
@@ -41,6 +51,9 @@ public class StartupLineTests
     {
         var result = new ConfigLoadResult(new DeathCounterConfig(), ConfigSource.Defaults, "could not read");
 
-        Assert.EndsWith("Using the default settings (see the warning above).", StartupLine.For("0.1.0", result), StringComparison.Ordinal);
+        Assert.EndsWith(
+            "Using the default settings (see the warning above).",
+            StartupLine.For("0.1.0", result, patchAttached: true),
+            StringComparison.Ordinal);
     }
 }

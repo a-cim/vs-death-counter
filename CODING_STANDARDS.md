@@ -18,7 +18,7 @@ Rules for vs-death-counter code. Each one comes from a decision already made; th
 
 ## Language
 
-- **Death suffix text comes from lang keys in the `vsdeathcounter` domain, in the server language, with an English fallback in code.** The game doesn't fall back to English by itself and would show the raw key. *(design decision 5, `docs/research/death-message-language.md`)*
+- **Death suffix text comes from lang keys in the `vsdeathcounter` domain, read with `Lang.Get`.** That gives the server language, and English when the server language has no translation. *(design decision 5, `docs/research/death-message-language.md`)*
 - **String comparisons are ordinal**, or name their culture. *(`.editorconfig`, CA1309/CA1310)*
 
 ## Build traps

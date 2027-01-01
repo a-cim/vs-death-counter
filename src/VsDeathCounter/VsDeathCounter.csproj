@@ -39,6 +39,11 @@
       <HintPath>$(VINTAGE_STORY)/Lib/protobuf-net.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <!-- Harmony ships with the game (VintagestoryLib uses it). Only the GetDeathMessage postfix uses it (ADR 0001). -->
+    <Reference Include="0Harmony">
+      <HintPath>$(VINTAGE_STORY)/Lib/0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
   </ItemGroup>
 
   <ItemGroup>
@@ -47,6 +52,11 @@
 
   <ItemGroup>
     <None Update="modinfo.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <!-- Mod assets (lang files), shipped in the zip under assets/vsdeathcounter/. -->
+    <None Update="assets/**/*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
@@ -60,6 +70,8 @@
            Text="The VINTAGE_STORY environment variable is not set. Point it at your Vintage Story 1.22.x install folder (the one containing VintagestoryAPI.dll), then build again." />
     <Error Condition="'$(VINTAGE_STORY)' != '' And !Exists('$(VINTAGE_STORY)/VintagestoryAPI.dll')"
            Text="VINTAGE_STORY is '$(VINTAGE_STORY)', but VintagestoryAPI.dll is not in that folder. Point it at your Vintage Story 1.22.x install folder." />
+    <Error Condition="'$(VINTAGE_STORY)' != '' And Exists('$(VINTAGE_STORY)/VintagestoryAPI.dll') And !Exists('$(VINTAGE_STORY)/Lib/0Harmony.dll')"
+           Text="Lib/0Harmony.dll is not in '$(VINTAGE_STORY)'. The mod needs the Harmony library that ships with Vintage Story 1.22.x." />
   </Target>
 
   <Import Project="../../build/Package.targets" />
