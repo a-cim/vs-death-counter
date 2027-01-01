@@ -11,7 +11,9 @@ namespace VsDeathCounter;
 /// <summary>
 /// Adds the death suffix to every death message with a Harmony postfix on the game's private
 /// <c>ServerSystemEntitySimulation.GetDeathMessage(ConnectedClient client, DamageSource src)</c> (ADR 0001). The game
-/// broadcasts and audit-logs the returned sentence, and mods that call the method themselves get it too.
+/// broadcasts and audit-logs the returned sentence. Mods that call the method themselves (grug-bot) get a suffix too,
+/// but the game rolls a new random variant on every call, so their sentence can differ from General's until the
+/// one-death cache (#4) is in place.
 /// </summary>
 internal static class DeathMessagePatch
 {
@@ -21,6 +23,7 @@ internal static class DeathMessagePatch
     // ConnectedClient is internal to VintagestoryLib, so its public Player field is read by reflection.
     private static FieldInfo? _playerField;
     private static ILogger? _logger;
+    // 0 = no postfix failure logged yet this run, 1 = logged. An int so Interlocked can flip it atomically.
     private static int _warned;
 
     /// <summary>Patches the game. Returns <c>null</c> on success, or one log line saying why it couldn't.</summary>
