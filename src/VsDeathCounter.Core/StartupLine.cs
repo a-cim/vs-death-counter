@@ -9,7 +9,7 @@ public static class StartupLine
     {
         string state = result.Config.Enabled
             ? "Death suffix: on."
-            : $"Death suffix: off (Enabled is false in {DeathCounterConfig.DisplayPath}).";
+            : $"Death suffix: off ({nameof(DeathCounterConfig.Enabled)} is false in {DeathCounterConfig.DisplayPath}).";
 
         string source = result.Source switch
         {

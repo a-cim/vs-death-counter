@@ -21,11 +21,13 @@ public sealed class VsDeathCounterModSystem : ModSystem
             () => api.LoadModConfig<DeathCounterConfig>(DeathCounterConfig.FileName),
             config => api.StoreModConfig<DeathCounterConfig>(config, DeathCounterConfig.FileName));
 
+        // Always pass text as a "{0}" argument: the game's logger treats even the one-string overloads as a format
+        // string, so a brace in Json.NET's error message would throw inside the logger and the line would be lost.
         if (result.Problem is not null)
         {
-            Mod.Logger.Warning(result.Problem);
+            Mod.Logger.Warning("{0}", result.Problem);
         }
 
-        Mod.Logger.Notification(StartupLine.For(Mod.Info.Version, result));
+        Mod.Logger.Notification("{0}", StartupLine.For(Mod.Info.Version, result));
     }
 }

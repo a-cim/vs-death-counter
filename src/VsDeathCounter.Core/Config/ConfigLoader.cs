@@ -22,6 +22,7 @@ public sealed record ConfigLoadResult(DeathCounterConfig Config, ConfigSource So
 /// <summary>
 /// Loads the config, or writes one with the defaults if there's no file yet. A file that can't be read is left
 /// untouched, so the owner can fix it, and the mod carries on with the defaults. Nothing here throws.
+/// An empty file (or one holding just <c>null</c>) reads as "no file", so it is replaced with the defaults.
 /// </summary>
 public static class ConfigLoader
 {
