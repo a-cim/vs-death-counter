@@ -2,7 +2,7 @@
 
 The death suffix has to appear in game chat and in anything that relays the death message, such as grug-bot's Discord bridge, without changes to those mods. We patch the private `ServerSystemEntitySimulation.GetDeathMessage` with a Harmony postfix that appends the suffix to its result. The vanilla broadcast, the audit log line and any mod that calls the method itself all get the full sentence.
 
-Because the method picks a random variant on every call and grug-bot calls it a second time for Discord, the postfix caches the finished sentence per player plus death number. Every call for the same death returns the same sentence. If the patch cannot attach after a game update, the mod logs one warning and does nothing.
+Because the method picks a random variant on every call and grug-bot calls it too, for Discord (from its `PlayerDeath` handler, so before the game's own call), the postfix caches the finished sentence per player plus death number. Every call for the same death returns the same sentence. If the patch cannot attach after a game update, the mod logs one warning and does nothing.
 
 ## Considered Options
 

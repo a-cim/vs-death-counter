@@ -28,6 +28,7 @@ internal static class DeathMessagePatch
 
     // One finished sentence per player's latest death, so every call for the same death gets the same wording.
     private static OneDeathCache? _cache;
+
     // 0 = no postfix failure logged yet this run, 1 = logged. An int so Interlocked can flip it atomically.
     private static int _warned;
 
