@@ -8,7 +8,7 @@ Settled in a grilling session, 2026-11-22 to 2026-12-15. Terms are defined in `C
 2. **One-death cache:** the postfix stores the finished sentence per player plus death number, so a second call for the same death (grug-bot's Discord copy) returns the same sentence as General (ADR 0001).
 3. **Count source:** the game count only, `player.WorldData.Deaths`. Read only, never written. No thebasics support in v1 (ADR 0002).
 4. **Side:** server-only for now. This is a preference, not a rule: a later feature may add a client part if it needs one.
-5. **Language:** the server language (`ServerLanguage` in `serverconfig.json`). v1 ships `en.json` only. In code, look the suffix up in the server language and fall back to English, because the game doesn't fall back by itself and would show the raw lang key. **Follow-up ticket: ship more languages once the English version is tested and working.**
+5. **Language:** the server language (`ServerLanguage` in `serverconfig.json`). v1 ships `en.json` only. `Lang.Get` already falls back to English when the server language has no entry for the key, so a server in another language shows the English suffix, not the raw key. The mod reads the text once at server start, because in singleplayer the client reloads the lang tables without server-only mods' entries. *(Corrected 2027-01-01: this said the game doesn't fall back by itself.)* **Follow-up ticket: ship more languages once the English version is tested and working.**
 6. **Wording:** `<death message> This is death number {0}.` Add a full stop first if the death message doesn't already end in `.`, `!` or `?`. The suffix lives in a lang key under the `vsdeathcounter` domain.
 7. **When it shows:** on every death, including the first death and PvP deaths.
 8. **Config:** `ModConfig/vsdeathcounter.json` with `Enabled` (default `true`). It's minimal on purpose; the file exists so future settings (for example, when the suffix appears) have a home.
@@ -27,7 +27,7 @@ Settled in a grilling session, 2026-11-22 to 2026-12-15. Terms are defined in `C
 
 ## To check against `VintagestoryAPI.xml` while building
 
-- `IWorldPlayerData.Deaths`, `Lang.GetIfExists`, `Lang.GetL`.
+- `IWorldPlayerData.Deaths`, `Lang.GetUnformatted`.
 - `GetDeathMessage`'s parameter `ConnectedClient` is internal to VintagestoryLib, so the postfix reaches the player by reflection or a typed `object`.
 
 ## Pinned for later (not v1)

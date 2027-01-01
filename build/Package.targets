@@ -5,7 +5,7 @@
 
     `dotnet publish src/VsDeathCounter/VsDeathCounter.csproj -c Release` runs this after Publish and writes
     dist/vsdeathcounter_<version>.zip, with the version taken from modinfo.json. The zip holds the publish output
-    (VsDeathCounter.dll, VsDeathCounter.Core.dll, modinfo.json) plus LICENSE. Game assemblies are left out wherever
+    (VsDeathCounter.dll, VsDeathCounter.Core.dll, modinfo.json, assets/) plus LICENSE. Game assemblies are left out wherever
     they appear in the publish folder, even if a dependency drags a copy in.
   -->
 
@@ -71,6 +71,7 @@
     <Error Condition="!Exists('$(VsDeathCounterStageDir)VsDeathCounter.dll')" Text="VsDeathCounter.dll is missing from the mod package." />
     <Error Condition="!Exists('$(VsDeathCounterStageDir)VsDeathCounter.Core.dll')" Text="VsDeathCounter.Core.dll is missing from the mod package." />
     <Error Condition="!Exists('$(VsDeathCounterStageDir)LICENSE')" Text="LICENSE is missing from the mod package." />
+    <Error Condition="!Exists('$(VsDeathCounterStageDir)assets/vsdeathcounter/lang/en.json')" Text="assets/vsdeathcounter/lang/en.json is missing from the mod package." />
 
     <MakeDir Directories="$(VsDeathCounterDistDir)" />
     <ZipDirectory SourceDirectory="$(VsDeathCounterStageDir)" DestinationFile="$(VsDeathCounterZip)" Overwrite="true" />
